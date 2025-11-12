@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Bookings</h1>
+<section class="card">
+  <h2>Quick add</h2>
+  <form method="post" action="{{ url_for('create_booking') }}" class="grid two">
+    <label>Event
+      <select name="event_id" required>
+        {% for event in events %}
+        <option value="{{ event.id }}">{{ event.name }} · {{ event.date_time.strftime('%b %d') }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Customer
+      <select name="customer_id">
+        <option value="">Create new</option>
+        {% for customer in customers %}
+        <option value="{{ customer.id }}">{{ customer.full_name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Seats<input type="number" name="seats" min="1" value="1" required /></label>
+    <label>Price per seat<input type="number" step="0.01" name="price_per_seat" required /></label>
+    <label>Status
+      <select name="status">
+        <option>Reserved</option>
+        <option>Pending</option>
+        <option>Paid</option>
+        <option>Cancelled</option>
+      </select>
+    </label>
+    <label>Channel
+      <select name="channel">
+        <option>WhatsApp</option>
+        <option>Instagram</option>
+        <option>In-person</option>
+        <option>Other</option>
+      </select>
+    </label>
+    <label>Customer name<input type="text" name="customer_full_name" placeholder="Only if new" /></label>
+    <label>Email<input type="email" name="customer_email" /></label>
+    <label>Phone<input type="text" name="customer_phone" /></label>
+    <label>Instagram<input type="text" name="customer_instagram" /></label>
+    <label>Source
+      <select name="customer_source">
+        <option></option>
+        <option>IG</option>
+        <option>Friend</option>
+        <option>Referral</option>
+        <option>Brand Collab</option>
+        <option>Walk-in</option>
+        <option>Other</option>
+      </select>
+    </label>
+    <label>Tastes<input type="text" name="customer_tags" /></label>
+    <button type="submit" class="primary">Save booking</button>
+  </form>
+</section>
+<section class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Event</th>
+        <th>Customer</th>
+        <th>Seats</th>
+        <th>Total</th>
+        <th>Status</th>
+        <th>Channel</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for booking, event, customer in bookings %}
+      <tr>
+        <td>{{ booking.created_at.strftime('%b %d') }}</td>
+        <td><a href="{{ url_for('event_detail', event_id=event.id) }}">{{ event.name }}</a></td>
+        <td><a href="{{ url_for('customer_detail', customer_id=customer.id) }}">{{ customer.full_name }}</a></td>
+        <td>{{ booking.seats }}</td>
+        <td>${{ '%.2f'|format(booking.total_booking_amount) }}</td>
+        <td>{{ booking.status }}</td>
+        <td>{{ booking.channel or '—' }}</td>
+        <td>
+          {% if booking.status != 'Paid' %}
+          <form method="post" action="{{ url_for('mark_booking_paid', booking_id=booking.id) }}" class="table-actions">
+            <select name="method">
+              <option>Cash</option>
+              <option>BankTransfer</option>
+            </select>
+            <button type="submit" class="secondary">Mark paid</button>
+          </form>
+          {% else %}
+          <span class="tag">Paid</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="muted">No bookings yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

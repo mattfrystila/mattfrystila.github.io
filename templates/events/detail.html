@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+{% block content %}
+<a href="{{ url_for('events_list') }}" class="muted">← Back to events</a>
+<h1>{{ event.name }}</h1>
+<section class="grid three">
+  <div class="card stat">
+    <h2>Revenue</h2>
+    <strong>${{ '%.2f'|format(metrics.revenue) }}</strong>
+    <span class="muted">Seats sold: {{ metrics.seats_sold }}/{{ event.capacity }}</span>
+  </div>
+  <div class="card stat">
+    <h2>Expenses</h2>
+    <strong>${{ '%.2f'|format(metrics.expenses) }}</strong>
+    <span class="muted">Planned: ${{ '%.2f'|format(event.base_cost_planned or 0) }}</span>
+  </div>
+  <div class="card stat">
+    <h2>Profit</h2>
+    <strong>${{ '%.2f'|format(metrics.profit) }}</strong>
+    <span class="muted">Margin: {{ '%.0f'|format(metrics.margin * 100) }}%</span>
+  </div>
+</section>
+<section class="grid two">
+  <div class="card">
+    <h2>New booking</h2>
+    <form method="post" action="{{ url_for('create_booking') }}" class="grid two">
+      <input type="hidden" name="event_id" value="{{ event.id }}" />
+      <label>Customer
+        <select name="customer_id">
+          <option value="">Create new</option>
+          {% for customer in customers %}
+          <option value="{{ customer.id }}">{{ customer.full_name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Seats<input type="number" name="seats" min="1" value="1" required /></label>
+      <label>Price per seat<input type="number" step="0.01" name="price_per_seat" value="{{ event.price_per_person }}" required /></label>
+      <label>Status
+        <select name="status">
+          <option>Reserved</option>
+          <option>Pending</option>
+          <option>Paid</option>
+          <option>Cancelled</option>
+        </select>
+      </label>
+      <label>Channel
+        <select name="channel">
+          <option>WhatsApp</option>
+          <option>Instagram</option>
+          <option>In-person</option>
+          <option>Other</option>
+        </select>
+      </label>
+      <label>Customer name<input type="text" name="customer_full_name" placeholder="Only if new" /></label>
+      <label>Email<input type="email" name="customer_email" /></label>
+      <label>Phone<input type="text" name="customer_phone" /></label>
+      <label>Instagram<input type="text" name="customer_instagram" /></label>
+      <label>Source
+        <select name="customer_source">
+          <option></option>
+          <option>IG</option>
+          <option>Friend</option>
+          <option>Referral</option>
+          <option>Brand Collab</option>
+          <option>Walk-in</option>
+          <option>Other</option>
+        </select>
+      </label>
+      <label>Tastes<input type="text" name="customer_tags" placeholder="Natural wine, Jazz" /></label>
+      <button type="submit" class="primary">Save booking</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>New payment</h2>
+    <form method="post" action="{{ url_for('create_payment') }}" class="grid two">
+      <input type="hidden" name="event_id" value="{{ event.id }}" />
+      <label>Booking
+        <select name="booking_id">
+          <option value="">-- Optional --</option>
+          {% for booking in bookings %}
+          <option value="{{ booking.id }}">{{ booking.customer.full_name }} · {{ booking.seats }} seats</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Customer
+        <select name="customer_id">
+          <option value="">-- Optional --</option>
+          {% for customer in customers %}
+          <option value="{{ customer.id }}">{{ customer.full_name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Amount<input type="number" step="0.01" name="amount" required /></label>
+      <label>Method
+        <select name="method">
+          <option>Cash</option>
+          <option>BankTransfer</option>
+        </select>
+      </label>
+      <label>Label
+        <select name="label">
+          <option>Ticket</option>
+          <option>Bar</option>
+          <option>Upsell</option>
+          <option>Private Event</option>
+          <option>Other</option>
+        </select>
+      </label>
+      <label>Date<input type="datetime-local" name="date_time" value="{{ current_time }}" required /></label>
+      <button type="submit" class="primary">Add payment</button>
+    </form>
+  </div>
+</section>
+<section class="card">
+  <h2>Bookings</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Customer</th>
+        <th>Seats</th>
+        <th>Total</th>
+        <th>Status</th>
+        <th>Channel</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for booking in bookings %}
+      <tr>
+        <td><a href="{{ url_for('customer_detail', customer_id=booking.customer.id) }}">{{ booking.customer.full_name }}</a></td>
+        <td>{{ booking.seats }}</td>
+        <td>${{ '%.2f'|format(booking.total_booking_amount) }}</td>
+        <td>{{ booking.status }}</td>
+        <td>{{ booking.channel or '—' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="muted">No bookings yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+<section class="card">
+  <h2>Payments</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Customer</th>
+        <th>Amount</th>
+        <th>Method</th>
+        <th>Label</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for payment in payments %}
+      <tr>
+        <td>{{ payment.date_time.strftime('%b %d %H:%M') }}</td>
+        <td>{% if payment.customer %}<a href="{{ url_for('customer_detail', customer_id=payment.customer.id) }}">{{ payment.customer.full_name }}</a>{% else %}—{% endif %}</td>
+        <td>${{ '%.2f'|format(payment.amount) }}</td>
+        <td>{{ payment.method }}</td>
+        <td>{{ payment.label }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="muted">No payments yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+<section class="card">
+  <h2>Expenses</h2>
+  <form method="post" action="{{ url_for('create_expense') }}" class="grid two">
+    <input type="hidden" name="event_id" value="{{ event.id }}" />
+    <label>Date<input type="datetime-local" name="date_time" value="{{ current_time }}" required /></label>
+    <label>Category
+      <select name="category">
+        <option>Beverages</option>
+        <option>Food</option>
+        <option>Staff</option>
+        <option>RentShare</option>
+        <option>Marketing</option>
+        <option>Gear</option>
+        <option>Cleaning</option>
+        <option>Other</option>
+      </select>
+    </label>
+    <label>Description<input type="text" name="description" required /></label>
+    <label>Amount<input type="number" step="0.01" name="amount" required /></label>
+    <label>Paid to<input type="text" name="paid_to" /></label>
+    <label>Method
+      <select name="method">
+        <option>Cash</option>
+        <option>BankTransfer</option>
+      </select>
+    </label>
+    <label class="checkbox">Capex?
+      <select name="is_capex">
+        <option value="">No</option>
+        <option value="on">Yes</option>
+      </select>
+    </label>
+    <label>Useful life (months)<input type="number" name="useful_life_months" min="1" /></label>
+    <label>Notes<textarea name="notes"></textarea></label>
+    <button type="submit" class="primary">Save expense</button>
+  </form>
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Category</th>
+        <th>Description</th>
+        <th>Amount</th>
+        <th>Capex</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for expense in expenses %}
+      <tr>
+        <td>{{ expense.date_time.strftime('%b %d') }}</td>
+        <td>{{ expense.category }}</td>
+        <td>{{ expense.description }}</td>
+        <td>${{ '%.2f'|format(expense.amount) }}</td>
+        <td>{% if expense.is_capex %}Yes{% else %}No{% endif %}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="muted">No expenses yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
