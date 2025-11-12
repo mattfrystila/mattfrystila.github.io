@@ -8,3 +8,9 @@ Thumbs.db
 
 .rbenv-version
 .rvmrc
+
+# Python / Flask
+__pycache__/
+*.pyc
+eter.db
+instance/

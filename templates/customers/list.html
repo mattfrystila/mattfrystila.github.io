@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Customers</h1>
+<section class="card">
+  <h2>Add customer</h2>
+  <form method="post" action="{{ url_for('create_customer') }}" class="grid two">
+    <label>Name<input type="text" name="customer_full_name" required /></label>
+    <label>Email<input type="email" name="customer_email" /></label>
+    <label>Phone<input type="text" name="customer_phone" /></label>
+    <label>Instagram<input type="text" name="customer_instagram" /></label>
+    <label>Source
+      <select name="customer_source">
+        <option>IG</option>
+        <option>Friend</option>
+        <option>Referral</option>
+        <option>Brand Collab</option>
+        <option>Walk-in</option>
+        <option>Other</option>
+      </select>
+    </label>
+    <label>Tastes<input type="text" name="customer_tags" placeholder="Natural wine, Jazz" /></label>
+    <label>Notes<textarea name="customer_notes"></textarea></label>
+    <button type="submit" class="primary">Save customer</button>
+  </form>
+</section>
+<section class="card">
+  <form method="get" class="form-inline">
+    <label>Tag filter<input type="text" name="tag" value="{{ tag_filter or '' }}" placeholder="Sake" /></label>
+    <label>Min lifetime value<input type="number" step="0.01" name="min_value" value="{{ min_value or '' }}" /></label>
+    <label>Has attended type
+      <select name="event_type">
+        <option value="">Any</option>
+        <option value="Masterclass"{% if event_type == 'Masterclass' %} selected{% endif %}>Masterclass</option>
+        <option value="Tasting"{% if event_type == 'Tasting' %} selected{% endif %}>Tasting</option>
+        <option value="Private"{% if event_type == 'Private' %} selected{% endif %}>Private</option>
+        <option value="Open Night"{% if event_type == 'Open Night' %} selected{% endif %}>Open Night</option>
+      </select>
+    </label>
+    <button type="submit" class="secondary">Apply</button>
+  </form>
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Last visit</th>
+        <th>Lifetime value</th>
+        <th>Avg ticket</th>
+        <th>Events attended</th>
+        <th>Tags</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for customer, metrics in customer_metrics %}
+      <tr>
+        <td><a href="{{ url_for('customer_detail', customer_id=customer.id) }}">{{ customer.full_name }}</a></td>
+        <td>{% if metrics['last_visit'] %}{{ metrics['last_visit'].strftime('%b %d, %Y') }}{% else %}—{% endif %}</td>
+        <td>${{ '%.2f'|format(metrics['lifetime_value']) }}</td>
+        <td>${{ '%.2f'|format(metrics['avg_ticket']) }}</td>
+        <td>{{ metrics['events_attended'] }}</td>
+        <td>
+          {% for tag in customer.tags_tastes %}
+          <span class="tag">{{ tag }}</span>
+          {% endfor %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="muted">No customers yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

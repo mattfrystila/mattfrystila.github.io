@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header">
+  <h1>Events</h1>
+</div>
+<section class="card">
+  <h2>Create event</h2>
+  <form class="grid two" method="post" action="{{ url_for('create_event') }}">
+    <label>Name<input type="text" name="name" required /></label>
+    <label>Type
+      <select name="type">
+        <option>Masterclass</option>
+        <option>Tasting</option>
+        <option>Private</option>
+        <option>Open Night</option>
+      </select>
+    </label>
+    <label>Date & Time<input type="datetime-local" name="date_time" value="{{ now_iso }}" required /></label>
+    <label>Capacity<input type="number" name="capacity" required min="1" /></label>
+    <label>Price per person<input type="number" step="0.01" name="price_per_person" required /></label>
+    <label>Planned base cost<input type="number" step="0.01" name="base_cost_planned" /></label>
+    <label>Status
+      <select name="status">
+        <option>Draft</option>
+        <option>On Sale</option>
+        <option>Completed</option>
+      </select>
+    </label>
+    <label>Theme tags<input type="text" name="theme_tags" placeholder="Natural wine, Jazz" /></label>
+    <button type="submit" class="primary">Save event</button>
+  </form>
+</section>
+<section class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Name</th>
+        <th>Seats</th>
+        <th>Revenue</th>
+        <th>Expenses</th>
+        <th>Profit</th>
+        <th>Margin</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in events_metrics %}
+      <tr>
+        <td>{{ item.event.date_time.strftime('%b %d') }}</td>
+        <td><a href="{{ url_for('event_detail', event_id=item.event.id) }}">{{ item.event.name }}</a></td>
+        <td>{{ item.seats_sold }}/{{ item.event.capacity }}</td>
+        <td>${{ '%.2f'|format(item.revenue) }}</td>
+        <td>${{ '%.2f'|format(item.expenses) }}</td>
+        <td>${{ '%.2f'|format(item.profit) }}</td>
+        <td>{{ '%.0f'|format(item.margin * 100) }}%</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="muted">No events yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

@@ -1,40 +1,76 @@
-# Jekyll-Bootstrap
+# Éter Ops
 
-The quickest way to start and publish your Jekyll powered blog. 100% compatible with GitHub pages
+A lean bookkeeping and CRM web app for Éter, covering event tracking, payments, expenses, and guest relationships in a single responsive dashboard.
 
-## Usage
+## Features
 
-For all usage and documentation please see: <http://jekyllbootstrap.com>
+- **Dashboard** with real-time revenue, expense, and net result widgets, upcoming event projections, and top customers.
+- **Events management** including per-event P&L, bookings, payments, and expenses with quick-add forms.
+- **Bookings workflow** with rapid entry, automatic customer creation, and one-click payment capture.
+- **Customer CRM** highlighting lifetime value, tastes, attendance history, and segmentation filters.
+- **Expenses & investments** tracker with category, event attribution, and capex insights.
 
-## Version
+All metrics recalculate instantly as new payments or expenses are recorded.
 
-0.3.0 - stable and versioned using [semantic versioning](http://semver.org/).
+## Tech stack
 
-**NOTE:** 0.3.0 introduces a new theme which is not backwards compatible in the sense it won't _look_ like the old version.
-However, the actual API has not changed at all.
-You might want to run 0.3.0 in a branch to make sure you are ok with the theme design changes.
+- [Flask](https://flask.palletsprojects.com/) + [SQLAlchemy](https://www.sqlalchemy.org/) backend
+- SQLite database (default `eter.db` in the project root)
+- Server-rendered HTML with a dark, responsive UI
 
-## Contributing
+## Getting started
 
+1. Create and activate a virtual environment (optional but recommended).
+2. Install dependencies:
 
-To contribute to the framework please make sure to checkout your branch based on `jb-development`!!
-This is very important as it allows me to accept your pull request without having to publish a public version release.
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-Small, atomic Features, bugs, etc.
-Use the `jb-development` branch but note it will likely change fast as pull requests are accepted.
-Please rebase as often as possible when working.
-Work on small, atomic features/bugs to avoid upstream commits affecting/breaking your development work.
+3. Run the development server:
 
-For Big Features or major API extensions/edits:
-This is the one case where I'll accept pull-requests based off the master branch.
-This allows you to work in isolation but it means I'll have to manually merge your work into the next public release.
-Translation : it might take a bit longer so please be patient! (but sincerely thank you).
+   ```bash
+   flask --app app run --debug
+   ```
 
-**Jekyll-Bootstrap Documentation Website.**
+   The app seeds demo data on first launch.
 
-The documentation website at <http://jekyllbootstrap.com> is maintained at https://github.com/plusjade/jekyllbootstrap.com
+4. Sign in with the default credentials:
+   - **Username:** `admin`
+   - **Password:** `eter1234`
 
+   Override these via the `APP_USERNAME` and `APP_PASSWORD` environment variables for production.
+
+## Configuration
+
+Environment variables:
+
+| Variable | Description | Default |
+| --- | --- | --- |
+| `DATABASE_URL` | SQLAlchemy database URI | `sqlite:///eter.db` |
+| `APP_SECRET_KEY` | Flask session secret | `super-secret-key` |
+| `APP_USERNAME` | Admin username | `admin` |
+| `APP_PASSWORD` | Admin password | `eter1234` |
+
+## Database schema
+
+The app models the following entities:
+
+- **customers** — contact info, source, tastes, notes
+- **events** — metadata, pricing, capacity, status, theme tags
+- **bookings** — customer ↔ event reservations with seat counts and status
+- **payments** — cash or bank transfer income, linked to bookings/events/customers
+- **expenses** — operational outflows, event attribution, and capex tracking
+
+Investments are managed via expenses with `is_capex = true` and optional `useful_life_months`.
+
+## Production notes
+
+- Use a persistent database (e.g., PostgreSQL) by setting `DATABASE_URL` accordingly.
+- Configure a strong `APP_SECRET_KEY` and secure admin credentials.
+- Serve behind a production-ready WSGI server such as gunicorn or uwsgi.
+- Regularly export the SQLite database for backups if using the default setup.
 
 ## License
 
-[MIT](http://opensource.org/licenses/MIT)
+MIT

@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Expenses & Investments</h1>
+<section class="card">
+  <h2>Add expense</h2>
+  <form method="post" action="{{ url_for('create_expense') }}" class="grid two">
+    <label>Date<input type="datetime-local" name="date_time" value="{{ current_time }}" required /></label>
+    <label>Category
+      <select name="category">
+        <option>Beverages</option>
+        <option>Food</option>
+        <option>Staff</option>
+        <option>RentShare</option>
+        <option>Marketing</option>
+        <option>Gear</option>
+        <option>Cleaning</option>
+        <option>Other</option>
+      </select>
+    </label>
+    <label>Description<input type="text" name="description" required /></label>
+    <label>Amount<input type="number" step="0.01" name="amount" required /></label>
+    <label>Event
+      <select name="event_id">
+        <option value="">None</option>
+        {% for event in events %}
+        <option value="{{ event.id }}">{{ event.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Paid to<input type="text" name="paid_to" /></label>
+    <label>Method
+      <select name="method">
+        <option>Cash</option>
+        <option>BankTransfer</option>
+      </select>
+    </label>
+    <label>Capex?
+      <select name="is_capex">
+        <option value="">No</option>
+        <option value="on">Yes</option>
+      </select>
+    </label>
+    <label>Useful life (months)<input type="number" name="useful_life_months" min="1" /></label>
+    <label>Notes<textarea name="notes"></textarea></label>
+    <button type="submit" class="primary">Save expense</button>
+  </form>
+</section>
+<section class="card">
+  <form method="get" class="form-inline">
+    <label>Month<input type="month" name="month" value="{{ month or '' }}" /></label>
+    <label>Event
+      <select name="event_id">
+        <option value="">All</option>
+        {% for event in events %}
+        <option value="{{ event.id }}"{% if event_filter and event_filter|int == event.id %} selected{% endif %}>{{ event.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Category
+      <select name="category">
+        <option value="">All</option>
+        {% for cat in categories %}
+        <option value="{{ cat }}"{% if category_filter == cat %} selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit" class="secondary">Filter</button>
+  </form>
+  <p>Total: <strong>${{ '%.2f'|format(total) }}</strong> · Capex: <strong>${{ '%.2f'|format(capex_total) }}</strong></p>
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Category</th>
+        <th>Description</th>
+        <th>Amount</th>
+        <th>Event</th>
+        <th>Capex</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for expense in expenses %}
+      <tr>
+        <td>{{ expense.date_time.strftime('%b %d, %Y') }}</td>
+        <td>{{ expense.category }}</td>
+        <td>{{ expense.description }}</td>
+        <td>${{ '%.2f'|format(expense.amount) }}</td>
+        <td>{% if expense.event %}<a href="{{ url_for('event_detail', event_id=expense.event.id) }}">{{ expense.event.name }}</a>{% else %}—{% endif %}</td>
+        <td>{% if expense.is_capex %}Yes ({{ expense.useful_life_months or '—' }}m){% else %}No{% endif %}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="muted">No expenses yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
